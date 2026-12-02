@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LPU Navigator | Which Block Is 34?</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{--navy:#10233f;--blue:#2563eb;--amber:#f59e0b;--ink:#172033;--muted:#667085;--line:#e5eaf2;--bg:#fff}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);overflow:hidden}
+#map{position:absolute;inset:0;z-index:0}
+#side{position:absolute;z-index:500;top:12px;left:12px;bottom:12px;width:392px;background:var(--bg);border-radius:16px;box-shadow:0 6px 28px #10233f40;display:flex;flex-direction:column;overflow:hidden}
+.top{background:var(--navy);color:#fff;padding:12px 14px 14px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.logo{background:var(--amber);color:var(--navy);font-weight:800;border-radius:9px;width:34px;height:34px;display:grid;place-items:center}
+.brand h1{font-size:16px;margin:0}.brand p{margin:2px 0 0;font-size:11px;color:#c9d9f2}
+.sbox{position:relative}
+.sbox input{width:100%;border:0;border-radius:10px;padding:12px 40px 12px 12px;font-size:15px}
+.sbox button{position:absolute;right:4px;top:4px;background:none;color:var(--navy);font-size:18px;padding:6px 9px}
+#sug{position:absolute;left:0;right:0;top:100%;background:#fff;color:var(--ink);border-radius:0 0 10px 10px;box-shadow:0 8px 20px #0003;z-index:20;display:none;max-height:260px;overflow:auto}
+#sug div{padding:10px 12px;cursor:pointer;font-size:13px;border-top:1px solid var(--line)}#sug div:hover,#sug div.on{background:#eef4ff}
+#sug small{color:var(--muted);display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:9px 13px;background:var(--blue);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9bbdff;outline-offset:1px}
+.chip{background:#fff;color:#344054;border:1px solid var(--line);border-radius:30px;padding:6px 11px;font-size:12px;font-weight:500}.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.body{flex:1;overflow:auto}.sec{display:none;padding:14px}.sec.on{display:block}
+.item{display:flex;gap:11px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}.item:hover{background:#f4f8ff}
+.item i{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.item b{font-size:14px}.item small{display:block;color:var(--muted);font-size:12px}
+.tag{display:inline-block;background:#eaf2ff;color:#2053a0;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.warn{background:#fff8e8;border:1px solid #f4dfad;color:#72551b;padding:10px;border-radius:10px;font-size:12px;line-height:1.5;margin:10px 0}
+.ok{background:#effaf5;border-color:#bfe6d3;color:#176448}
+h2{margin:10px 0 4px;font-size:20px}p{font-size:13px;color:var(--muted);line-height:1.5;margin:4px 0}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.meta div{background:#f7f9fc;border-radius:9px;padding:9px;font-size:12px}.meta small{display:block;color:var(--muted)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acts .alt{background:#eef2f9;color:var(--navy)}
+label{display:block;font-size:12px;font-weight:700;margin:10px 0 5px}
+select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit}
+.modes{display:flex;gap:6px;margin:10px 0}.modes button{flex:1;background:#eef2f9;color:var(--navy)}.modes button.on{background:var(--navy);color:#fff}
+.sum{font-size:18px;font-weight:700;margin:12px 0 4px}.steps{list-style:none;padding:0;margin:8px 0 0}
+.steps li{padding:9px 0;border-top:1px solid var(--line);font-size:13px;display:flex;justify-content:space-between;gap:10px}.steps span{color:var(--muted);white-space:nowrap}
+.back{background:none;color:var(--blue);padding:0 0 6px;font-weight:600}
+.foot{border-top:1px solid var(--line);padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}
+.foot button{padding:5px 9px;font-size:11px;background:#eef2f9;color:var(--navy)}.foot button.on{background:var(--amber)}
+#tools{display:none;padding:10px 14px;border-top:1px solid var(--line);background:#fffaf0;gap:6px;flex-wrap:wrap}#tools.on{display:flex}#tools button{padding:6px 10px;font-size:12px}
+.fab{position:absolute;z-index:500;right:12px;display:grid;gap:8px}.fab button{background:#fff;color:var(--navy);width:44px;height:44px;border-radius:50%;box-shadow:0 2px 10px #0003;padding:0;font-size:19px}.fab button.on{background:var(--navy);color:#fff}
+#fab{bottom:34px}
+.pin{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 3px 8px #0006}.pin span{transform:rotate(45deg);font-size:15px}
+.pin.sel{outline:4px solid #f59e0b88}
+.me{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e844}
+.leaflet-control-zoom{display:none}
+#toast{position:absolute;z-index:900;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;display:none}
+@media(max-width:800px){
+#side{top:auto;left:0;right:0;bottom:0;width:auto;max-height:52vh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0)}
+.brand p{display:none}.top{padding:10px 12px}.fab{top:12px;bottom:auto!important}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body>
+<div id="map" aria-label="Campus map"></div>
+<aside id="side">
+ <div class="top">
+  <div class="brand"><div class="logo">L</div><div><h1>LPU Navigator</h1><p>Which Block Is 34? · Team 88 · P10</p></div></div>
+  <div class="sbox"><input id="q" autocomplete="off" placeholder="Try “34”, “B34”, “Block 34 Room 205”, library…" aria-label="Search campus"><button id="go" aria-label="Search">🔍</button><div id="sug"></div></div>
+ </div>
+ <div class="chips" id="chips"></div>
+ <div class="body">
+  <div class="sec on" id="s-list" style="padding:0"></div>
+  <div class="sec" id="s-place"></div>
+  <div class="sec" id="s-dir">
+   <button class="back" onclick="show('list')">← All places</button>
+   <label for="from">From</label><select id="from"></select>
+   <button class="alt" style="background:none;color:var(--blue);padding:4px 0" onclick="swap()">⇅ Swap start and destination</button>
+   <label for="to">To</label><select id="to"></select>
+   <div class="modes" id="modes"><button data-m="foot" class="on">🚶 Walk</button><button data-m="bike">🚲 Cycle</button><button data-m="car">🚗 Drive</button></div>
+   <button onclick="route()" style="width:100%">Get directions</button>
+   <div id="out"></div>
+  </div>
+ </div>
+ <div id="tools"><button onclick="exportData()">⬇ Export places</button><button onclick="document.getElementById('imp').click()">⬆ Import</button><button onclick="resetData()" style="background:#b42318">Reset</button><input type="file" id="imp" accept=".json" hidden><p style="width:100%;margin:2px 0 0">Survey mode: drag a pin to its true spot, or click the map to add a place.</p></div>
+ <div class="foot"><span>Prototype · pin positions are approximate</span><button id="sv" onclick="toggleSurvey()">Survey mode</button></div>
+</aside>
+<div class="fab" id="fab"><button id="bLoc" title="My location" aria-label="My location" onclick="locate(true)">◎</button><button id="bSat" title="Satellite view" aria-label="Toggle satellite" onclick="toggleSat()">🛰</button><button title="Zoom in" aria-label="Zoom in" onclick="map.zoomIn()">+</button><button title="Zoom out" aria-label="Zoom out" onclick="map.zoomOut()">−</button></div>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+/* ---------- data ---------- */
+const CATS={Academic:['🏫','#2563eb'],Food:['🍽️','#ea580c'],Services:['ℹ️','#059669'],Transport:['🚌','#7c3aed']};
+const DEFAULT=[
+{id:"block34",name:"Block 34",block:34,cat:"Academic",area:"Academic zone",lat:31.2567,lng:75.7041,desc:"Academic block. Add verified department and room details after the campus survey."},
+{id:"library",name:"Central Library",cat:"Academic",area:"Learning zone",lat:31.2552,lng:75.7066,desc:"Study and learning resource. Verify the exact entrance and opening hours."},
+{id:"unimall",name:"Uni Mall",cat:"Food",area:"Student hub",lat:31.2541,lng:75.7035,desc:"Food, shopping and student convenience. Confirm the preferred entrance."},
+{id:"foodcourt",name:"Food Court",cat:"Food",area:"Dining zone",lat:31.2546,lng:75.7058,desc:"Dining for students. Add outlet and floor information after verification."},
+{id:"admissions",name:"Admissions Office",cat:"Services",area:"Student services",lat:31.2575,lng:75.7054,desc:"Admissions and enquiries. Verify the correct office location."},
+{id:"bus",name:"Bus / Transport Point",cat:"Transport",area:"Transport zone",lat:31.2533,lng:75.7048,desc:"Pickup and drop-off point. Confirm the active stop and route information."}];
+const KEY="lpuNavigator.places.v1",FAV="lpuNavigator.saved.v1";
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let places=ld(KEY,DEFAULT),saved=ld(FAV,[]),cat="All",sel=null,survey=false,mode="foot",me=null,routeLayer=null;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P=id=>places.find(p=>p.id===id);
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3200)}
+
+/* ---------- map ---------- */
+const map=L.map("map",{zoomControl:false,maxZoom:20}).setView([31.2557,75.7049],16);
+const street=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
+const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Imagery © Esri"});
+function toggleSat(){const on=map.hasLayer(sat);on?(map.removeLayer(sat),street.addTo(map)):(map.removeLayer(street),sat.addTo(map));$("bSat").classList.toggle("on",!on)}
+let markers={};
+function icon(p,s){const [e,c]=CATS[p.cat]||["📍","#444"];return L.divIcon({className:"",html:`<div class="pin${s?" sel":""}" style="background:${c}"><span>${e}</span></div>`,iconSize:[34,34],iconAnchor:[17,34]})}
+function drawPins(){
+ Object.values(markers).forEach(m=>m.remove());markers={};
+ visible().forEach(p=>{const m=L.marker([p.lat,p.lng],{icon:icon(p,p.id===sel),draggable:survey,title:p.name,keyboard:true}).addTo(map);
+  m.on("click",()=>pick(p.id));
+  m.on("dragend",()=>{const l=m.getLatLng();p.lat=+l.lat.toFixed(6);p.lng=+l.lng.toFixed(6);p.moved=true;sv(KEY,places);if(sel===p.id)renderPlace(p);toast("Position updated for "+p.name)});
+  markers[p.id]=m})}
+map.on("click",e=>{if(!survey)return;const name=prompt("Name of the new place (e.g. Block 12):");if(!name)return;
+ let c=prompt("Category: Academic, Food, Services or Transport","Academic");if(!CATS[c])c="Academic";
+ const bm=name.match(/block\s*(\d+)/i);places.push({id:"p"+Date.now(),name,block:bm?+bm[1]:undefined,cat:c,area:"Add area",lat:+e.latlng.lat.toFixed(6),lng:+e.latlng.lng.toFixed(6),desc:"Added in survey mode.",verified:false});
+ sv(KEY,places);refresh()});
+
+/* ---------- list / filters ---------- */
+function visible(){return places.filter(p=>cat==="All"||(cat==="Saved"?saved.includes(p.id):p.cat===cat))}
+function renderChips(){$("chips").innerHTML=["All",...Object.keys(CATS),"Saved"].map(c=>`<button class="chip${c===cat?" on":""}" data-c="${c}">${c==="Saved"?"★ Saved":c}</button>`).join("")}
+$("chips").onclick=e=>{const c=e.target.dataset.c;if(!c)return;cat=c;renderChips();refresh()};
+function renderList(){const a=visible();$("s-list").innerHTML=a.map(p=>{const [e,c]=CATS[p.cat]||["📍","#444"];return`<div class="item" tabindex="0" data-id="${p.id}"><i style="background:${c}">${e}</i><div><b>${esc(p.name)}</b><small>${p.cat} · ${esc(p.area||"")}</small></div></div>`}).join("")||`<div class="sec on"><p>${cat==="Saved"?"Nothing saved yet. Open a place and tap ☆ Save.":"No places in this category yet."}</p></div>`}
+$("s-list").onclick=e=>{const i=e.target.closest(".item");if(i)pick(i.dataset.id)};
+$("s-list").onkeydown=e=>{if(e.key==="Enter"&&e.target.dataset.id)pick(e.target.dataset.id)};
+function refresh(){renderList();drawPins();fillSelects()}
+function show(v){["list","place","dir"].forEach(x=>{$("s-"+x).classList.toggle("on",x===v)});$("s-list").style.display=v==="list"?"block":"none";if(v==="list"){sel=null;clearRoute();drawPins()}}
+
+/* ---------- place card ---------- */
+function pick(id,note){const p=P(id);if(!p)return;sel=id;drawPins();renderPlace(p,note);show("place");map.flyTo([p.lat,p.lng],Math.max(map.getZoom(),18),{duration:.7});$("q").value="";$("sug").style.display="none";history.replaceState(null,"","#p="+id)}
+function renderPlace(p,note){
+ const isSaved=saved.includes(p.id),[e]=CATS[p.cat]||["📍"];
+ $("s-place").innerHTML=`<button class="back" onclick="show('list')">← All places</button><br><span class="tag">${p.cat.toUpperCase()}</span><h2>${e} ${esc(p.name)}</h2><p>${esc(p.desc)}</p>
+ ${note?`<div class="warn ok">${note}</div>`:""}
+ <div class="meta"><div><small>Campus area</small><b>${esc(p.area||"-")}</b></div><div><small>Location status</small><b>${p.verified?"Verified":"Needs verification"}</b></div><div><small>Coordinates</small><b>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</b></div><div><small>Distance from you</small><b>${me?fmtD(dist(me,p)):"Turn on ◎ location"}</b></div></div>
+ <div class="acts"><button onclick="dirTo('${p.id}')">Directions</button><button class="alt" onclick="toggleSave('${p.id}')">${isSaved?"★ Saved":"☆ Save"}</button><button class="alt" onclick="share()">Share link</button><a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking" target="_blank" rel="noopener"><button class="alt" type="button">Open in Google Maps</button></a></div>
+ ${survey?`<div class="acts"><button class="alt" onclick="toggleVerified('${p.id}')">${p.verified?"Mark as unverified":"Mark as verified"}</button><button class="alt" onclick="editPlace('${p.id}')">Edit details</button><button style="background:#b42318" onclick="delPlace('${p.id}')">Delete</button></div>`:""}`}
+function toggleSave(id){saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];sv(FAV,saved);renderPlace(P(id))}
+function share(){const u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copied"),()=>prompt("Copy this link:",u))}
+function toggleVerified(id){const p=P(id);p.verified=!p.verified;sv(KEY,places);renderPlace(p)}
+function editPlace(id){const p=P(id),n=prompt("Name",p.name);if(n===null)return;p.name=n||p.name;p.area=prompt("Campus area",p.area||"")||p.area;p.desc=prompt("Description",p.desc)||p.desc;sv(KEY,places);refresh();renderPlace(p)}
+function delPlace(id){if(!confirm("Delete this place?"))return;places=places.filter(p=>p.id!==id);saved=saved.filter(x=>x!==id);sv(KEY,places);sv(FAV,saved);refresh();show("list")}
+
+/* ---------- smart search ---------- */
+function parse(q){const m=q.trim().match(/^(?:block|blk|b)?[\s\-]*(\d{1,3})(?:[\s,\-]*(?:room|rm|r|#)?[\s\-]*(\d{2,4}))?$/i);return m?{block:+m[1],room:m[2]}:null}
+function find(q){q=q.trim().toLowerCase();if(!q)return[];const b=parse(q),out=[];
+ if(b){const hit=places.find(p=>p.block===b.block);
+  if(hit){const fl=b.room?Math.floor(+b.room/100):null;out.push({p:hit,note:b.room?`Room ${b.room} is assumed to be on floor ${fl===0?"ground":fl} (first digit = floor). Confirm on site.`:""})}
+  else out.push({missing:b.block})}
+ places.forEach(p=>{if((p.name+" "+p.cat+" "+(p.area||"")+" "+p.desc).toLowerCase().includes(q)&&!out.some(o=>o.p===p))out.push({p})});return out}
+function suggest(){const r=find($("q").value),s=$("sug");if(!$("q").value.trim()){s.style.display="none";return}
+ s.innerHTML=r.map((o,i)=>o.p?`<div data-i="${i}">${CATS[o.p.cat][0]} <b>${esc(o.p.name)}</b><small>${o.p.cat} · ${esc(o.p.area||"")}</small></div>`:`<div data-i="${i}">Block ${o.missing} is not on the map yet<small>Switch on Survey mode to add it</small></div>`).join("")||"<div>No matching places. Try a block number or a place name.</div>";
+ s.style.display="block";s._r=r}
+$("q").oninput=suggest;
+$("sug").onclick=e=>{const d=e.target.closest("[data-i]");if(!d)return;const o=$("sug")._r[d.dataset.i];o.p?pick(o.p.id,o.note):(toast("Block "+o.missing+" is not mapped yet. Use Survey mode to add it."),$("sug").style.display="none")};
+function doSearch(){const r=find($("q").value);if(r[0]&&r[0].p)pick(r[0].p.id,r[0].note);else if(r[0])toast("Block "+r[0].missing+" is not mapped yet. Use Survey mode to add it.");else toast("No match found")}
+$("go").onclick=doSearch;
+$("q").onkeydown=e=>{if(e.key==="Enter")doSearch();if(e.key==="Escape")$("sug").style.display="none"};
+document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement.tagName!=="INPUT"){e.preventDefault();$("q").focus()}});
+document.addEventListener("click",e=>{if(!e.target.closest(".sbox"))$("sug").style.display="none"});
+
+/* ---------- location ---------- */
+let meMarker=null,watch=null;
+function locate(fly){if(!navigator.geolocation)return toast("Location is not supported on this device");
+ if(watch===null)watch=navigator.geolocation.watchPosition(pos=>{me={lat:pos.coords.latitude,lng:pos.coords.longitude};
+  if(!meMarker)meMarker=L.marker([me.lat,me.lng],{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[16,16]}),interactive:false,zIndexOffset:900}).addTo(map);else meMarker.setLatLng([me.lat,me.lng]);
+  if(fly.lat===undefined&&fly===true){map.flyTo([me.lat,me.lng],18);fly=false}fillSelects();if(sel)renderPlace(P(sel))},
+  err=>{watch=null;toast("Could not get your location. On a phone, open this page over HTTPS or localhost.")},{enableHighAccuracy:true,maximumAge:5000});
+ else if(me&&fly===true)map.flyTo([me.lat,me.lng],18)}
+
+/* ---------- directions ---------- */
+const rad=x=>x*Math.PI/180;
+function dist(a,b){const R=6371000,dl=rad(b.lat-a.lat),dg=rad(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const fmtD=m=>m<1000?Math.round(m)+" m":(m/1000).toFixed(2)+" km",fmtT=s=>{const m=Math.max(1,Math.round(s/60));return m+" min"};
+function fillSelects(){const o=(me?'<option value="me">📍 My location</option>':"")+places.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+ const f=$("from").value,t=$("to").value;$("from").innerHTML=o;$("to").innerHTML=places.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+ if(f&&[...$("from").options].some(x=>x.value===f))$("from").value=f;else $("from").value=me?"me":(P("unimall")?"unimall":places[0].id);
+ if(t&&P(t))$("to").value=t}
+function dirTo(id){fillSelects();$("to").value=id;if($("from").value===id)$("from").value=me?"me":places.find(p=>p.id!==id).id;show("dir");$("out").innerHTML="";history.replaceState(null,"","#d="+$("from").value+">"+id);if(!me)locate(false);route()}
+function swap(){const f=$("from").value,t=$("to").value;if(f==="me")return toast("Pick a place to swap with");$("from").value=t;$("to").value=f}
+$("modes").onclick=e=>{const m=e.target.dataset.m;if(!m)return;mode=m;[...$("modes").children].forEach(b=>b.classList.toggle("on",b.dataset.m===m));if($("out").innerHTML)route()};
+function clearRoute(){if(routeLayer){routeLayer.remove();routeLayer=null}}
+const ep=id=>id==="me"?me:P(id);
+async function route(){
+ const a=ep($("from").value),b=ep($("to").value);clearRoute();
+ if(!a||!b)return $("out").innerHTML='<div class="warn">Allow location access, or choose a starting place.</div>';
+ if($("from").value===$("to").value)return $("out").innerHTML='<div class="warn">Choose two different places.</div>';
+ $("out").innerHTML="<p>Finding the best path…</p>";
+ const prof={foot:"routed-foot",bike:"routed-bike",car:"routed-car"}[mode];
+ try{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
+  const r=await fetch(`https://routing.openstreetmap.de/${prof}/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson&steps=true`,{signal:c.signal});clearTimeout(t);
+  const j=await r.json();if(j.code!=="Ok")throw 0;const rt=j.routes[0];
+  routeLayer=L.geoJSON(rt.geometry,{style:{color:"#1a73e8",weight:6,opacity:.9}}).addTo(map);map.fitBounds(routeLayer.getBounds(),{padding:[60,60]});
+  const st=rt.legs[0].steps.map(s=>{const m=s.maneuver;let t=m.type==="depart"?"Start"+(s.name?" on "+s.name:""):m.type==="arrive"?"Arrive at destination":(m.type==="turn"||m.type==="end of road"||m.type==="fork"?"Turn "+(m.modifier||""):m.type==="roundabout"?"Take the roundabout":"Continue "+(m.modifier||"straight"))+(s.name?" onto "+s.name:"");return`<li><div>${esc(t)}</div><span>${fmtD(s.distance)}</span></li>`}).join("");
+  $("out").innerHTML=`<div class="sum">${fmtT(rt.duration)} <span style="font-weight:400;color:var(--muted)">(${fmtD(rt.distance)})</span></div><p>Routed over OpenStreetMap paths. Confirm entrances on site.</p><ol class="steps">${st}</ol>`;
+ }catch(e){
+  const d=dist(a,b),sp={foot:80,bike:250,car:400}[mode];
+  routeLayer=L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:"#1a73e8",weight:5,dashArray:"8 10"}).addTo(map);map.fitBounds(routeLayer.getBounds(),{padding:[60,60]});
+  $("out").innerHTML=`<div class="sum">≈ ${fmtT(d/sp*60)} <span style="font-weight:400;color:var(--muted)">(${fmtD(d)} in a straight line)</span></div><div class="warn">Turn-by-turn directions need an internet connection to the routing service. This dashed line is a straight-line estimate, not a walkable path.</div>`}}
+
+/* ---------- survey mode ---------- */
+function toggleSurvey(){survey=!survey;$("sv").classList.toggle("on",survey);$("tools").classList.toggle("on",survey);drawPins();if(sel)renderPlace(P(sel));toast(survey?"Survey mode on: drag pins or click the map to add a place":"Survey mode off")}
+function exportData(){const b=new Blob([JSON.stringify(places,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="lpu-places.json";a.click()}
+$("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d)||!d.every(p=>p.id&&p.name&&p.lat&&p.lng))throw 0;places=d;sv(KEY,places);refresh();show("list");toast("Imported "+d.length+" places")}catch(x){toast("That file is not a valid places list")}})};
+function resetData(){if(confirm("Reset to the 6 sample places? Your survey edits will be lost.")){places=JSON.parse(JSON.stringify(DEFAULT));saved=[];sv(KEY,places);sv(FAV,saved);refresh();show("list")}}
+
+/* ---------- start ---------- */
+renderChips();refresh();
+(function(){const h=location.hash;let m;if(m=h.match(/^#p=(.+)$/)){if(P(m[1]))pick(m[1])}else if(m=h.match(/^#d=([^>]+)>(.+)$/)){if(P(m[2])){fillSelects();$("from").value=P(m[1])?m[1]:$("from").value;dirTo(m[2])}}})();
+</script></body></html>
